@@ -1,6 +1,6 @@
 # F800-linux-tools
 
-**F800-linux-tools** is a Rust toolkit to parse, extract, modify, and repack SPI NOR flash dumps and `IMAGEWTY` SD-card firmware update images for **Allwinner ARM Cortex-A7** devices running **Tina Linux** (specifically **V851S / V851SE / V853 (`sun8iw21`)** devices such as the **F800** CarPlay / Android Auto head unit (also known as Bauhn/ALDI smart display for the car) with 16 MiB **XMC XM25QH128D** SPI NOR flash).
+**F800-linux-tools** is a Rust toolkit to parse, extract, modify, and repack SPI NOR flash dumps and `IMAGEWTY` SD-card firmware update images for **Allwinner ARM Cortex-A7** devices running **Tina Linux** (specifically **V837S / V851S / V851SE / V853 (`sun8iw21`)** devices such as the **F800** CarPlay / Android Auto head unit (also known as Bauhn/ALDI smart display for the car) with 16 MiB **XMC XM25QH128D** SPI NOR flash).
 
 Modeled after `d1s-melis-tools`, adapted for ARM Cortex-A7 (`sun8iw21`) and Tina Linux partitions.
 
