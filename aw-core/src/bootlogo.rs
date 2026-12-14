@@ -6,6 +6,13 @@ use anyhow::{bail, Context, Result};
 pub const DEFAULT_WIDTH: u32 = crate::layout::F800.logo_width;
 pub const DEFAULT_HEIGHT: u32 = crate::layout::F800.logo_height;
 
+/// Shown when a device layout has no `bootlogo` partition: `cdr` writes the bootlogo item to
+/// `/dev/by-name/bootlogo`, so a bootlogo-only update stalls at 0% on such devices.
+pub const NO_PARTITION_NOTE: &str = "this device has no 'bootlogo' partition in its mtdparts \
+layout, so bootlogo-only updates (img_tool bootlogo, web tool) will not work on it. \
+Such units keep the logo as a file in the rootfs (e.g. usr/share/images/bootlogo.jpg): \
+replace it and build a rootfs update with `img_tool from-dump --only rootfs` at your own risk.";
+
 #[derive(Debug, Clone, Copy)]
 pub struct JpegInfo {
     pub width: u32,

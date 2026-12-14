@@ -56,6 +56,33 @@ In Windows PowerShell:
 
 With either method, copy `bootlogo_update.img` to the root folder of a FAT32 SD card, insert it into the running unit, and confirm the upgrade prompt to replace the boot logo.
 
+> [!WARNING]
+> Flashing firmware is at your own risk and can leave the device unusable.
+> Bootlogo-only updates work only on units with a `bootlogo` partition; see [Device Variants](#device-variants).
+
+---
+
+## Device Variants
+
+F800 units exist with different partition layouts, visible in the `mtdparts` line of `env.txt` after `dump_tool extract`.
+
+| Layout | `mtdparts` | Boot logo |
+|---|---|---|
+| With `bootlogo` partition | `...,512K(userdata),128K(bootlogo),0K(UDISK)` | `bootlogo` partition at `0xFE0000` |
+| Without `bootlogo` partition | `...,512K(userdata),0K(UDISK)` | JPEG file in the rootfs, e.g. `/usr/share/images/bootlogo.jpg` shown by `/usr/bin/bootPlay` |
+
+The `cdr` updater writes the `BOOTLOGO_FEX0000` item to `/dev/by-name/bootlogo`.
+On units without that partition, a bootlogo-only update (web tool or `img_tool bootlogo`) cannot find its target and stops at 0%.
+`dump_tool extract` and `img_tool from-dump` print a warning for such layouts.
+
+To change the logo on these units, replace the logo file in `rootfs.bin.out/` (e.g. `usr/share/images/bootlogo.jpg`) and build a rootfs update:
+
+```bash
+./bin/img_tool from-dump --only rootfs out_dump logo_update.img
+```
+
+This rewrites the whole rootfs partition, so keep a full SPI NOR backup and the [FEL recovery tools](#3-usb-fel-spi-nor-tool-xfel_spi_nor) at hand.
+
 ---
 
 ## Usage

@@ -394,6 +394,23 @@ input[type="color"] {
   color: #fca5a5;
 }
 
+.notice {
+  margin-bottom: 18px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.1);
+  color: #fde68a;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.notice code {
+  background: rgba(245, 158, 11, 0.15);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.8rem;

@@ -261,6 +261,9 @@ mod cli_app {
 
     fn cmd_from_dump(input: &Path, output: &Path, only: Option<&str>, verbose: bool) -> Result<()> {
         let packed = pack_dump(input, verbose)?;
+        if !packed.partitions.contains_key("bootlogo") {
+            eprintln!("warning: {}", bootlogo::NO_PARTITION_NOTE);
+        }
         let filter: Option<Vec<String>> = only.map(|s| {
             s.split(',')
                 .map(|x| x.trim().to_string())
@@ -380,6 +383,10 @@ mod cli_app {
         println!(
             "Copy {} to the root of a FAT32 SD card and insert it into the device.",
             out_path.display()
+        );
+        println!(
+            "Note: only for devices with a 'bootlogo' partition (check env.txt mtdparts). \
+             Flashing is at your own risk."
         );
         Ok(())
     }

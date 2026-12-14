@@ -80,6 +80,9 @@ fn main() -> Result<()> {
                 layout.parts.len(),
                 layout.flash_size
             );
+            if layout.get("bootlogo").is_err() {
+                eprintln!("warning: {}", aw_core::bootlogo::NO_PARTITION_NOTE);
+            }
         }
         Mode::Pack => {
             println!("Packing dump {:?} to {:?}", args.input, args.output);
