@@ -3,7 +3,7 @@ use crate::{
     bootimg::BootImg,
     bootlogo, dtb, egon,
     env::Env,
-    host,
+    host, jffs2,
     package::{self, Package},
     squash,
 };
@@ -21,6 +21,7 @@ pub enum Kind {
     Boot,
     Rootfs,
     Bootlogo,
+    Userdata,
     Opaque,
 }
 impl Kind {
@@ -32,6 +33,7 @@ impl Kind {
             "boot" => Self::Boot,
             "rootfs" => Self::Rootfs,
             "bootlogo" => Self::Bootlogo,
+            "userdata" => Self::Userdata,
             _ => Self::Opaque,
         }
     }
@@ -107,6 +109,9 @@ pub fn extract(kind: Kind, data: &[u8], file: &Path, verbose: bool) -> Result<()
         }
         Kind::Bootlogo => {
             host::write_new(&parent.join("bootlogo.jpg"), bootlogo::extract_jpeg(data)?)?
+        }
+        Kind::Userdata => {
+            jffs2::extract(data, &subdir(file)?)?;
         }
         Kind::Opaque => {}
     }
@@ -220,6 +225,12 @@ pub fn rebuild(kind: Kind, file: &Path, mut raw: Vec<u8>, verbose: bool) -> Resu
                     )?;
                     raw = bootlogo::build_partition(&new, size)?;
                 }
+            }
+        }
+        Kind::Userdata => {
+            let dir = subdir(file)?;
+            if dir.is_dir() && squash::tree_modified(&dir)? {
+                raw = jffs2::build(&dir, size)?;
             }
         }
         Kind::Opaque => {}

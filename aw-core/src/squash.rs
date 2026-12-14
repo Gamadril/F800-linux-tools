@@ -17,10 +17,10 @@ use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 
 pub const MANIFEST: &str = "manifest.tsv";
-const ORIGINAL_MANIFEST: &str = ".aw-manifest.original";
+pub(crate) const ORIGINAL_MANIFEST: &str = ".aw-manifest.original";
 const TEMPLATE: &str = ".aw-squash.bin";
-const VIRTUAL_SYMLINKS: &str = ".aw-virtual-symlinks";
-fn reserved(path: &str) -> bool {
+pub(crate) const VIRTUAL_SYMLINKS: &str = ".aw-virtual-symlinks";
+pub(crate) fn reserved(path: &str) -> bool {
     matches!(
         path,
         MANIFEST | ORIGINAL_MANIFEST | TEMPLATE | VIRTUAL_SYMLINKS
@@ -65,7 +65,7 @@ pub struct Manifest {
 }
 
 impl Manifest {
-    fn to_text(&self) -> String {
+    pub(crate) fn to_text(&self) -> String {
         let mut s = format!(
             "#aw-squash\t{}\t{}\t{}\n",
             self.compressor, self.block_size, self.mod_time
@@ -79,7 +79,7 @@ impl Manifest {
         s
     }
 
-    fn from_text(t: &str) -> Result<Self> {
+    pub(crate) fn from_text(t: &str) -> Result<Self> {
         let mut lines = t.lines();
         let h: Vec<&str> = lines
             .next()

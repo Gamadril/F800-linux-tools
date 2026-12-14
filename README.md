@@ -95,8 +95,8 @@ This rewrites the whole rootfs partition, so keep a full SPI NOR backup and the 
 
 # Repack extracted directory back into a 16 MB SPI NOR dump
 # (Unmodified trees repack byte-for-byte identically; modified env.txt, bootlogo.jpg,
-#  boot.bin.out/kernel.img, package.bin.out/*.bin, package.bin.out/dtb.dts, or rootfs.bin.out/
-#  are automatically rebuilt)
+#  boot.bin.out/kernel.img, package.bin.out/*.bin, package.bin.out/dtb.dts, rootfs.bin.out/,
+#  or userdata.bin.out/ are automatically rebuilt)
 ./bin/dump_tool pack -v out_dump repacked.bin
 ```
 
@@ -114,7 +114,8 @@ boot.bin                  # 0x0A0000 (2368K)  Tina Linux kernel in Android boot.
 boot.bin.out/             #   kernel.img
 rootfs.bin                # 0x2F0000 (12736K) SquashFS (XZ) rootfs
 rootfs.bin.out/           #   extracted Linux rootfs + manifest.tsv
-userdata.bin              # 0xF60000 (512K)   JFFS2 userdata partition
+userdata.bin              # 0xF60000 (512K)   JFFS2 userdata partition (/data)
+userdata.bin.out/         #   extracted settings files (e.g. userConfig.bin) + manifest.tsv
 bootlogo.bin              # 0xFE0000 (128K)   raw bootlogo partition
 bootlogo.jpg              #   extracted 1024x600 baseline JPEG
 ```
@@ -134,6 +135,12 @@ bootlogo.jpg              #   extracted 1024x600 baseline JPEG
 > Edit the manifest to change this metadata, and keep it together with the extracted `.aw-*` metadata files.
 > New Windows files default to mode `0644`, and directories to `0755`.
 > Extraction does not require administrator privileges or Developer Mode.
+
+> [!NOTE]
+> **JFFS2 userdata (`userdata.bin.out/`):** extraction reads the live files the way the kernel sees them.
+> Its `manifest.tsv` keeps permissions, ownership and times; symbolic links and special files are recorded only there.
+> When the tree is modified, `pack` writes a fresh uncompressed JFFS2 image with 64 KiB erase blocks that must fit the partition.
+> Deleted and superseded data from the original log is dropped; an unmodified tree keeps the original bytes.
 
 ### 2. SD Update Images (`img_tool`)
 

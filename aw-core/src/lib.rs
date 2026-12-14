@@ -5,6 +5,7 @@
 //! * [`bootlogo`] – boot logo (JPEG) helpers
 //! * [`bootimg`], [`env`], [`package`], [`squash`], [`layout`], [`egon`] – partition level formats
 //! * [`dtb`]      – device tree blob <-> readable DTS source conversion
+//! * [`jffs2`]    – JFFS2 (userdata) extract / rebuild
 
 pub mod bootimg;
 pub mod bootlogo;
@@ -16,6 +17,8 @@ pub mod env;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod host;
 pub mod imagewty;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod jffs2;
 pub mod layout;
 pub mod package;
 #[cfg(not(target_arch = "wasm32"))]

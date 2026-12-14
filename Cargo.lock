@@ -60,11 +60,12 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "aw-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "backhand",
  "crc32fast",
+ "flate2",
  "libc",
  "md-5",
  "serde",
@@ -303,7 +304,7 @@ dependencies = [
 
 [[package]]
 name = "dump_tool"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "aw-core",
@@ -390,7 +391,7 @@ checksum = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
 
 [[package]]
 name = "img_tool"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "aw-core",
@@ -836,7 +837,7 @@ dependencies = [
 
 [[package]]
 name = "xfel_spi_nor"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "clap",
  "rusb",

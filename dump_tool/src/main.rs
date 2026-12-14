@@ -57,14 +57,14 @@ fn main() -> Result<()> {
                 println!("    2. Extract boot0.bin, package.bin (+ package.bin.out/), env.bin (+ env.txt)");
                 println!("    3. Extract boot.bin (+ boot.bin.out/kernel.img)");
                 println!("    4. Extract rootfs.bin (+ rootfs.bin.out/ SquashFS tree)");
-                println!("    5. Extract userdata.bin and bootlogo.bin (+ bootlogo.jpg)");
+                println!("    5. Extract userdata.bin (+ userdata.bin.out/ JFFS2 tree) and bootlogo.bin (+ bootlogo.jpg)");
             }
             Mode::Pack => {
                 println!("DRY RUN MODE: No files will be modified");
                 println!("  Input directory: {}", args.input.display());
                 println!("  Output dump: {}", args.output.display());
                 println!("  Operations planned:");
-                println!("    1. Rebuild modified sub-items (package.bin.out/, env.txt, boot.bin.out/, rootfs.bin.out/, bootlogo.jpg)");
+                println!("    1. Rebuild modified sub-items (package.bin.out/, env.txt, boot.bin.out/, rootfs.bin.out/, userdata.bin.out/, bootlogo.jpg)");
                 println!("    2. Splice all partitions at their layout.json offsets into 16 MB NOR image");
             }
         }

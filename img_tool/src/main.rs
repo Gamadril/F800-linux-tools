@@ -126,6 +126,7 @@ mod cli_app {
             names::BOOT => Kind::Boot,
             names::ROOTFS => Kind::Rootfs,
             names::BOOTLOGO => Kind::Bootlogo,
+            names::USERDATA => Kind::Userdata,
             _ => Kind::Opaque,
         }
     }
