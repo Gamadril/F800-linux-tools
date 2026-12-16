@@ -14,6 +14,7 @@ Modeled after `d1s-melis-tools`, adapted for ARM Cortex-A7 (`sun8iw21`) and Tina
 | [`img_tool`](img_tool/src/main.rs) | Extract, pack, convert from dump, and create bootlogo-only Allwinner `IMAGEWTY` `.img` update files (`extract`, `pack`, `from-dump`, `bootlogo`) |
 | [`xfel_spi_nor`](xfel_spi_nor/src/bin/xfel_spi_nor.rs) | Read, write, erase, detect, and reset SPI NOR flash over USB FEL (`1f3a:efe8`) for V851S/V853 (`0x00188600`) |
 | [`fel_switcher`](fel_switcher/src/main.rs) | Bare-metal ARMv7-A (`armv7a-none-eabi`) SD-card SPL (`eGON.BT0`) that boots at sector 16 and jumps into BROM USB FEL mode |
+| [`nor_dumper`](nor_dumper/) | Bootable SD card images that back up the SPI NOR flash using only U-Boot (no FEL, PC connection or Linux needed) |
 | [`aw-core`](aw-core/src/lib.rs) | Core library: `mtdparts` layout, `eGON.BT0`, `sunxi-package`, U-Boot `env`, Android `boot.img`, SquashFS (`backhand`), `bootlogo` JPEG, and `IMAGEWTY` |
 
 ---
@@ -211,3 +212,38 @@ sudo dd if=fel_switcher.bin of=/dev/sdX bs=1024 seek=8 conv=notrunc
 
 `/dev/sdX` is a placeholder for the SD card's whole-device path on Linux, such as `/dev/sda` or `/dev/mmcblk0`, rather than a partition such as `/dev/sda1`.
 Use `lsblk -p -o NAME,SIZE,MODEL,MOUNTPOINTS` to identify the card and verify its size and model before replacing `/dev/sdX` in the command.
+
+### 5. SD Card NOR Dumper (`nor_dumper`)
+
+Bootable SD card images that back up the 16 MiB SPI NOR (stock firmware) without FEL, a PC connection or Linux.
+Only U-Boot runs: it executes the script `nordump.scr` from the card's FAT partition, reads the whole flash and saves it on the same card.
+Nothing is ever written to the flash.
+
+| Image | Use |
+|---|---|
+| [`nor_dumper_backlight.img`](nor_dumper/nor_dumper_backlight.img) | F800: the backlight (PD7) turns on at the start and off when finished (success or failure) |
+| [`nor_dumper.img`](nor_dumper/nor_dumper.img) | Other V851S/V853-family boards with unknown wiring: touches no GPIO and shows no progress; wait about a minute |
+
+1. Write the image to an SD card (whole device, erases the card).
+   The image is about 1 MB; the card gets a 40 MiB FAT16 partition labelled `NORDUMP`.
+
+   ```bash
+   sudo dd if=nor_dumper/nor_dumper_backlight.img of=/dev/sdX bs=1M conv=fsync
+   ```
+
+   balenaEtcher should work too.
+2. Insert the card into the F800 and power it on.
+   The SD card has priority over the NOR, so nothing else needs to be done.
+3. When the backlight goes off, disconnect the power (the power button does nothing here).
+4. On a PC, copy `nordump.bin` (the flash) and `nordump.log` from the `NORDUMP` partition.
+
+`nordump.log` contains `result=ok` with `size` and `sha256` of the dump, or `result=failed` with an `error` (no or unknown flash, read error, partition full).
+Progress and errors also go to UART0 (115200 8N1).
+
+Limits: flash up to 32 MiB, and the flash chip must be known to U-Boot (an unknown chip shows its JEDEC ID on UART0).
+
+The images contain U-Boot (GPL-2.0+, OpenIPC u-boot-allwinner with F800 patches) and are built from [f800-buildroot](https://github.com/Gamadril/f800-buildroot) (see its "NOR dumper" section):
+
+```bash
+make O=output-nordumper f800_nordumper_defconfig && make O=output-nordumper
+```
